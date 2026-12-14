@@ -6,7 +6,7 @@
 /*   By: namatias <namatias@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/13 11:17:08 by namatias          #+#    #+#             */
-/*   Updated: 2026/12/14 13:59:34 by namatias         ###   ########.fr       */
+/*   Updated: 2026/12/14 15:02:32 by namatias         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,9 +17,23 @@ BitcoinExchange::BitcoinExchange(const std::string& file): _fileName(file) {}
 BitcoinExchange::~BitcoinExchange()
 {
 	if (this->_input.is_open())
-	{
 		this->_input.close();
+}
+
+void BitcoinExchange::run()
+{
+	if (!checkFileOpen())
+	{
+		std::cerr << "Error: could not open file" << std::endl;
+		return ;
 	}
+
+	if (!loadDataBase("data.csv"))
+	{
+		std::cerr << "Error: could not process the data base. Verify if the file is avaible" << std::endl;
+		return ;		
+	}
+	
 }
 
 bool BitcoinExchange::checkFileOpen()
@@ -30,11 +44,7 @@ bool BitcoinExchange::checkFileOpen()
 	return (true);
 }
 
-void BitcoinExchange::run()
+bool BitcoinExchange::loadDataBase(const std::string& dataBase)
 {
-	if (!checkFileOpen())
-	{
-		std::cerr << "Error: could not open file." << std::endl;
-		return;
-	}
+	
 }
