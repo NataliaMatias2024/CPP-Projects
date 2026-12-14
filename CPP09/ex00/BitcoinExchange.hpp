@@ -6,7 +6,7 @@
 /*   By: namatias <namatias@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/13 11:16:44 by namatias          #+#    #+#             */
-/*   Updated: 2026/12/14 11:33:05 by namatias         ###   ########.fr       */
+/*   Updated: 2026/12/14 13:59:21 by namatias         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,8 +26,6 @@ class BitcoinExchange
 		~BitcoinExchange();
 		BitcoinExchange(const std::string&);
 
-		bool checkFileExist();
-		bool checkNameFile();
-		bool checkExtension();
+		bool checkFileOpen();
 		void run();
 };
