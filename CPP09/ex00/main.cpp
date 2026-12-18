@@ -6,7 +6,7 @@
 /*   By: namatias <namatias@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/13 11:17:11 by namatias          #+#    #+#             */
-/*   Updated: 2026/12/14 13:58:06 by namatias         ###   ########.fr       */
+/*   Updated: 2026/12/17 23:09:03 by namatias         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,12 +22,11 @@ int main (int argc, char **argv)
 		std::cerr << "Error: Usage: ./btc input.txt" << std::endl;
 		return (1);
 	}
-	else
-	{
-		BitcoinExchange	bitcoin(argv[1]);
-		bitcoin.run();
-	}
-	return (0);
+
+	BitcoinExchange	bitcoin(argv[1]);
+	int result = bitcoin.run();
+
+	return (result);
 }
 
 
