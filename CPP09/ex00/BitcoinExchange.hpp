@@ -6,7 +6,7 @@
 /*   By: namatias <namatias@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/13 11:16:44 by namatias          #+#    #+#             */
-/*   Updated: 2026/12/17 22:45:39 by namatias         ###   ########.fr       */
+/*   Updated: 2026/12/18 15:21:26 by namatias         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,8 @@ class BitcoinExchange
 		bool isAllDigt(const std::string&);
 		bool dateExists(int, int, int);
 		bool validValue(const std::string&);
+		bool processInput();
+		void exchange(const std::string&, double);
 
 		BitcoinExchange();
 		BitcoinExchange(const BitcoinExchange&);

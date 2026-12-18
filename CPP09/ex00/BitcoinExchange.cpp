@@ -6,7 +6,7 @@
 /*   By: namatias <namatias@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/13 11:17:08 by namatias          #+#    #+#             */
-/*   Updated: 2026/12/17 23:06:34 by namatias         ###   ########.fr       */
+/*   Updated: 2026/12/18 16:04:22 by namatias         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,6 +38,11 @@ int BitcoinExchange::run()
 		return (1);
 	}
 
+	if (!processInput())
+	{
+		std::cerr << _error << std::endl;
+		return (1);
+	}
 
 	return (0);
 }
@@ -77,13 +82,27 @@ bool BitcoinExchange::loadDataBase()
 		_error = "Error: data.csv is empty";
 		return (false);
 	}
+	else
+	{
+		if (line != "date,exchange_rate")
+		{
+			_error = "Error: invalid header in data.csv";
+			failDb(1);
+			return (false);
+		}
+	}
+	
 
 	while (std::getline(loadData,line))
 	{
 		lineNumber++;
 
 		if (line.empty())
-			continue ;
+		{
+			_error = "Error: bad input, empty line";
+			failDb(lineNumber);
+			return (false);
+		}
 
 		size_t position = line.find(',');
 		if (position == std::string::npos)
@@ -94,22 +113,26 @@ bool BitcoinExchange::loadDataBase()
 		}
 
 		std::string date = line.substr(0, position);
-		std::string value = line.substr(line.find_first_of(",") + 1);
+		std::string value = line.substr(position + 1);
 		
 		if (!validDate(date) || !validValue(value))
-			return (failDb(lineNumber));
+		{
+			failDb(lineNumber);
+			return (false);
+		}
 		
 		if (_mapDataBase.count(date) != 0)
 		{
 			_error = "Error: duplicated date => " + date;
-			return (failDb(lineNumber));
+			failDb(lineNumber);
+			return (false);
 		}
 		_mapDataBase[date] = std::strtod(value.c_str(), NULL);
 	}
 
 	if (_mapDataBase.empty())
 	{
-		_error = "Error: data.csv has no data";
+		_error = "Error: data.csv has no valid data";
 		return (false);
 	}
 
@@ -222,4 +245,83 @@ bool BitcoinExchange::validValue(const std::string& value)
 		return (false);
 	}
 	return (true);
+}
+
+bool BitcoinExchange::processInput()
+{
+	std::string		line;
+
+	if (!std::getline(this->_input,line))
+	{
+		_error = "Error: the input file is empty";
+		return (false);
+	}
+	else
+	{
+		if (line != "date | value")
+		{
+			_error = "Error: invalid header in file input";
+			return (false);
+		}
+	}
+	
+	while (std::getline(this->_input,line))
+	{
+
+		if (line.empty())
+		{
+			std::cerr << "Error: bad input, empty line" << std::endl;
+			continue ;
+		}
+
+		size_t position = line.find('|');
+		if (position == std::string::npos)
+		{
+			std::cerr << "Error: bad input, ' | ' is missing => " << line << std::endl;
+			continue ;
+		}
+
+		std::string date = line.substr(0, position - 1);
+		std::string value = line.substr(position + 2);
+		if (!validDate(date) || !validValue(value))
+		{
+			std::cerr << _error << std::endl;
+			continue ;
+		}
+		
+		double valueInput = std::strtod(value.c_str(), NULL);
+		if (valueInput > 1000)
+		{
+			std::cerr << "Error: too large a number." << std::endl;
+			continue ;
+		}
+		
+		exchange(date, valueInput);
+	}
+	return (true);
+}
+
+void BitcoinExchange::exchange(const std::string& date, double value)
+{
+	std::ostringstream						oss;
+	double									result;
+	std::map<std::string,double>::iterator	it;
+
+	it = _mapDataBase.lower_bound(date);
+	if (it != _mapDataBase.end() && it->first == date)
+	{
+		result = it->second * value;
+		oss << date << " => " << value << " = " << result;
+	}
+	else if (it == _mapDataBase.begin())
+	{
+		oss << "Error: Bad input => year below 2009";
+	}
+	else
+	{
+		it--;
+		result = it->second * value;
+		oss << date << " => " << value << " = " << result;
+	}
+	std::cout << oss.str() << std::endl;
 }
