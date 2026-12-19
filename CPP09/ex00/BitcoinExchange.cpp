@@ -6,7 +6,7 @@
 /*   By: namatias <namatias@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/13 11:17:08 by namatias          #+#    #+#             */
-/*   Updated: 2026/12/18 16:04:22 by namatias         ###   ########.fr       */
+/*   Updated: 2026/12/18 21:05:40 by namatias         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 #include <cstdlib>
 #include <cctype>
 #include <sstream>
+#include <iomanip>
 
 BitcoinExchange::BitcoinExchange(const std::string& file): _fileName(file) {}
 
@@ -153,12 +154,11 @@ bool	BitcoinExchange::validDate(const std::string& date)
 		return (false);
 	}
 
-	std::string day = date.substr(date.find_last_of("-") + 1);
-	std::string month = date.substr(date.find_first_of("-") + 1);
-	month = month.substr(0, month.find_first_of("-"));
-	std::string year = date.substr(0, date.find_first_of("-"));
+	std::string year  = date.substr(0, 4);
+	std::string month = date.substr(5, 2);
+	std::string day   = date.substr(8, 2);
 
-	if(!isAllDigt(day) || !isAllDigt(month) || !isAllDigt(year))
+	if(!isAllDigit(day) || !isAllDigit(month) || !isAllDigit(year))
 	{
 		_error = "Error: bad input => " + date;
 		return (false);
@@ -178,7 +178,7 @@ bool	BitcoinExchange::validDate(const std::string& date)
 }
 
 
-bool	BitcoinExchange::isAllDigt(const std::string& str)
+bool	BitcoinExchange::isAllDigit(const std::string& str)
 {
 	if (str.empty())
 		return (false);
@@ -274,15 +274,15 @@ bool BitcoinExchange::processInput()
 			continue ;
 		}
 
-		size_t position = line.find('|');
+		size_t position = line.find(" | ");
 		if (position == std::string::npos)
 		{
-			std::cerr << "Error: bad input, ' | ' is missing => " << line << std::endl;
+			std::cerr << "Error: bad input => " << line << std::endl;
 			continue ;
 		}
 
-		std::string date = line.substr(0, position - 1);
-		std::string value = line.substr(position + 2);
+		std::string date = line.substr(0, position);
+		std::string value = line.substr(position + 3);
 		if (!validDate(date) || !validValue(value))
 		{
 			std::cerr << _error << std::endl;
@@ -303,24 +303,25 @@ bool BitcoinExchange::processInput()
 
 void BitcoinExchange::exchange(const std::string& date, double value)
 {
-	std::ostringstream						oss;
-	double									result;
-	std::map<std::string,double>::iterator	it;
+	std::ostringstream	oss;
+	oss << std::setprecision(15);
 
+	std::map<std::string,double>::iterator	it;
 	it = _mapDataBase.lower_bound(date);
+
 	if (it != _mapDataBase.end() && it->first == date)
 	{
-		result = it->second * value;
+		double result = it->second * value;
 		oss << date << " => " << value << " = " << result;
 	}
 	else if (it == _mapDataBase.begin())
 	{
-		oss << "Error: Bad input => year below 2009";
+		oss << "Error: no earlier date in database";
 	}
 	else
 	{
 		it--;
-		result = it->second * value;
+		double result = it->second * value;
 		oss << date << " => " << value << " = " << result;
 	}
 	std::cout << oss.str() << std::endl;

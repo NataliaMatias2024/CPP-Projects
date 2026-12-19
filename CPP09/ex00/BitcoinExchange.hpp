@@ -6,7 +6,7 @@
 /*   By: namatias <namatias@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/13 11:16:44 by namatias          #+#    #+#             */
-/*   Updated: 2026/12/18 15:21:26 by namatias         ###   ########.fr       */
+/*   Updated: 2026/12/18 20:51:44 by namatias         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ class BitcoinExchange
 		bool loadDataBase();
 		bool failDb(int);
 		bool validDate(const std::string&);
-		bool isAllDigt(const std::string&);
+		bool isAllDigit(const std::string&);
 		bool dateExists(int, int, int);
 		bool validValue(const std::string&);
 		bool processInput();
