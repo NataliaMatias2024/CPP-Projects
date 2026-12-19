@@ -6,7 +6,7 @@
 /*   By: namatias <namatias@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/13 11:17:08 by namatias          #+#    #+#             */
-/*   Updated: 2026/12/18 21:05:40 by namatias         ###   ########.fr       */
+/*   Updated: 2026/12/19 10:56:25 by namatias         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,13 +16,30 @@
 #include <sstream>
 #include <iomanip>
 
-BitcoinExchange::BitcoinExchange(const std::string& file): _fileName(file) {}
+BitcoinExchange::BitcoinExchange():_error(""), _fileName("") {}
+BitcoinExchange::BitcoinExchange(const BitcoinExchange& obj)
+	: _error(obj._error), _fileName(obj._fileName), _mapDb(obj._mapDb) {}
+BitcoinExchange& BitcoinExchange::operator=(const BitcoinExchange& obj)
+{
+	if (this != &obj)
+	{
+		if (this->_input.is_open())
+			this->_input.close();
+		this->_input.clear();
+		this->_error = obj._error;
+		this->_fileName = obj._fileName;
+		this->_mapDb = obj._mapDb;
+	}
+	return (*this);
+}
 
 BitcoinExchange::~BitcoinExchange()
 {
 	if (this->_input.is_open())
-		this->_input.close();
+	this->_input.close();
 }
+
+BitcoinExchange::BitcoinExchange(const std::string& file): _fileName(file) {}
 
 int BitcoinExchange::run()
 {
@@ -122,16 +139,16 @@ bool BitcoinExchange::loadDataBase()
 			return (false);
 		}
 		
-		if (_mapDataBase.count(date) != 0)
+		if (_mapDb.count(date) != 0)
 		{
 			_error = "Error: duplicated date => " + date;
 			failDb(lineNumber);
 			return (false);
 		}
-		_mapDataBase[date] = std::strtod(value.c_str(), NULL);
+		_mapDb[date] = std::strtod(value.c_str(), NULL);
 	}
 
-	if (_mapDataBase.empty())
+	if (_mapDb.empty())
 	{
 		_error = "Error: data.csv has no valid data";
 		return (false);
@@ -307,14 +324,14 @@ void BitcoinExchange::exchange(const std::string& date, double value)
 	oss << std::setprecision(15);
 
 	std::map<std::string,double>::iterator	it;
-	it = _mapDataBase.lower_bound(date);
+	it = _mapDb.lower_bound(date);
 
-	if (it != _mapDataBase.end() && it->first == date)
+	if (it != _mapDb.end() && it->first == date)
 	{
 		double result = it->second * value;
 		oss << date << " => " << value << " = " << result;
 	}
-	else if (it == _mapDataBase.begin())
+	else if (it == _mapDb.begin())
 	{
 		oss << "Error: no earlier date in database";
 	}

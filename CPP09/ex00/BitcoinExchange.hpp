@@ -6,7 +6,7 @@
 /*   By: namatias <namatias@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/13 11:16:44 by namatias          #+#    #+#             */
-/*   Updated: 2026/12/18 20:51:44 by namatias         ###   ########.fr       */
+/*   Updated: 2026/12/19 10:56:22 by namatias         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,10 +21,10 @@
 class BitcoinExchange
 {
 	private:
-		std::string							_error;
-		std::ifstream						_input;
-		const std::string					_fileName;
-		std::map<std::string, double>		_mapDataBase;
+		std::string						_error;
+		std::ifstream					_input;
+		std::string						_fileName;
+		std::map<std::string, double>	_mapDb;
 
 		bool checkFileOpen();
 		bool loadDataBase();
@@ -36,11 +36,12 @@ class BitcoinExchange
 		bool processInput();
 		void exchange(const std::string&, double);
 
+	public:
 		BitcoinExchange();
 		BitcoinExchange(const BitcoinExchange&);
 		BitcoinExchange& operator=(const BitcoinExchange&);
-	public:
 		~BitcoinExchange();
+
 		BitcoinExchange(const std::string&);
 
 		int	run();
