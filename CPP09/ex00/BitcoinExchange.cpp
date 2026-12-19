@@ -6,7 +6,7 @@
 /*   By: namatias <namatias@student.42sp.org.br>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/13 11:17:08 by namatias          #+#    #+#             */
-/*   Updated: 2026/12/19 10:56:25 by namatias         ###   ########.fr       */
+/*   Updated: 2026/12/19 11:11:17 by namatias         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,10 +36,11 @@ BitcoinExchange& BitcoinExchange::operator=(const BitcoinExchange& obj)
 BitcoinExchange::~BitcoinExchange()
 {
 	if (this->_input.is_open())
-	this->_input.close();
+		this->_input.close();
 }
 
-BitcoinExchange::BitcoinExchange(const std::string& file): _fileName(file) {}
+BitcoinExchange::BitcoinExchange(const std::string& file)
+	: _error(""), _fileName(file) {}
 
 int BitcoinExchange::run()
 {
